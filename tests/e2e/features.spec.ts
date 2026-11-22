@@ -112,6 +112,21 @@ test.describe("contact form", () => {
     expect(msg).not.toContain("‮");
     expect(msg).toContain("مطعم في طنطا");
   });
+
+  test("without JavaScript it never puts the visitor's data in the URL", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto("/contact/");
+    await expect(page.locator("#contact-form button[type=submit]")).toBeDisabled();
+    await page.fill('input[name="name"]', "Dummy Person");
+    await page.selectOption('select[name="service"]', { index: 1 });
+    await page.fill('textarea[name="details"]', "0100000000");
+    await page.press('input[name="name"]', "Enter");
+    await page.waitForTimeout(500);
+    expect(new URL(page.url()).search).toBe("");
+    await expect(page.locator("noscript")).toHaveCount(1);
+    await ctx.close();
+  });
 });
 
 test.describe("navigation", () => {

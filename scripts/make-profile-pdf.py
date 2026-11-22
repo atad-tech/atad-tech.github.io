@@ -26,6 +26,11 @@ with sync_playwright() as p:
     pg.goto(URL, wait_until="networkidle")
     pg.add_style_tag(content=HIDE)
     pg.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager')")
+    # اللينكات جوه الـ PDF لازم تروح للموقع الحقيقي، مش لسيرفر التجهيز المحلي
+    pg.evaluate("""(site) => document.querySelectorAll('a[href]').forEach(a => {
+      const u = new URL(a.href);
+      if (u.hostname === '127.0.0.1' || u.hostname === 'localhost') a.href = site + u.pathname + u.search + u.hash;
+    })""", "https://atad-tech.github.io")
     pg.wait_for_timeout(1500)
     pg.pdf(path=OUT, width="1240px", height="1754px", print_background=True, margin={"top": "0", "bottom": "0", "left": "0", "right": "0"})
     b.close()

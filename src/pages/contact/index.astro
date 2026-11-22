@@ -30,7 +30,8 @@ const crumbs = [{ name: "عتاد", path: "/" }, { name: "تواصل معنا", 
           </select>
         </label>
         <label>احكيلنا باختصار<textarea name="details" rows="4" maxlength="600" placeholder="فكرة المشروع، الميزانية التقريبية، الميعاد اللي محتاجه فيه…"></textarea></label>
-        <button class="btn btn--wa btn--lg" type="submit"><Icon name="whatsapp" size={20} />ابعت على واتساب</button>
+        <button class="btn btn--wa btn--lg" type="submit" disabled data-needs-js><Icon name="whatsapp" size={20} />ابعت على واتساب</button>
+        <noscript><p class="fine">النموذج محتاج JavaScript. تقدر <a href={whatsappLink("أهلًا عتاد، عايز عرض سعر.")} rel="noopener noreferrer">تكلمنا على واتساب مباشرة</a>.</p></noscript>
         <p class="fine">مش بنحفظ أي بيانات على الموقع. الرسالة بتتفتح في واتساب وإنت اللي بتبعتها.</p>
       </form>
 
@@ -60,6 +61,9 @@ const crumbs = [{ name: "عتاد", path: "/" }, { name: "تواصل معنا", 
   import { openWhatsApp, trackLead, withSource } from "@/scripts/lead";
   import { safeText } from "@/lib/sanitize";
   const form = document.getElementById("contact-form") as HTMLFormElement | null;
+  // الزرار بيتقفل في الـ HTML لحد ما السكربت ده يشتغل، عشان لو الجافاسكربت مش شغال
+  // المتصفح ما يبعتش النموذج كـ GET ويحط الاسم والتفاصيل في رابط الصفحة.
+  form?.querySelector<HTMLButtonElement>("[data-needs-js]")?.removeAttribute("disabled");
   form?.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!form.reportValidity()) return;

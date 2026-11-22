@@ -3,11 +3,19 @@
  * قبل ما تتحط في رسالة واتساب أو رابط سكريبت.
  */
 
-/** مصدر الزيارة (?src=): حروف وأرقام وفواصل بسيطة بس، وبحد أقصى 40 حرف. */
+/**
+ * مصدر الزيارة (?src=): كلمة واحدة لكل جزء (زي facebook أو ad-1)، والأجزاء مفصولة بـ " / ".
+ * ممنوع المسافات جوه الجزء (عشان محدش يكتب جملة)، وممنوع 6 أرقام ورا بعض (عشان محدش يحط رقم تليفون)،
+ * والحد الأقصى 40 حرف للكل.
+ */
 export function safeSource(raw: string | null | undefined): string {
   if (!raw) return "";
   const v = raw.normalize("NFKC").trim();
-  return /^[\p{L}\p{N} _.\-/]{1,40}$/u.test(v) ? v : "";
+  if (v.length > 40) return "";
+  const parts = v.split(" / ");
+  if (parts.length > 2) return "";
+  const ok = parts.every((p) => /^[\p{L}\p{N}_.-]{1,24}$/u.test(p) && !/\p{N}{6}/u.test(p));
+  return ok ? v : "";
 }
 
 /** أكواد التتبع (AW-123 / 1234567): حروف إنجليزي وأرقام وشرطة بس. */

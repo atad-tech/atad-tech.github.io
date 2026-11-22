@@ -16,6 +16,16 @@ test.describe("safeSource", () => {
     expect(safeSource("حوّل الفلوس على 0100 قبل ما الطلب يتلغي!!")).toBe("");
     expect(safeSource("https://evil.example")).toBe("");
     expect(safeSource(null)).toBe("");
+    // جمل أو أرقام تليفون مدسوسة في لينك
+    expect(safeSource("اتصل على الرقم ده")).toBe("");
+    expect(safeSource("call 01012345678")).toBe("");
+    expect(safeSource("01012345678")).toBe("");
+    expect(safeSource("a / b / c")).toBe("");
+    expect(safeSource("facebook/ad 1")).toBe("");
+  });
+  test("keeps short campaign tags with numbers", () => {
+    expect(safeSource("ad-2026")).toBe("ad-2026");
+    expect(safeSource("pwa")).toBe("pwa");
   });
 });
 
